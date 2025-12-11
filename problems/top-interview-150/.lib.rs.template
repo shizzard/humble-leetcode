@@ -1,0 +1,20 @@
+#![allow(unused)]
+
+/// Problem:
+///
+/// Time complexity:
+/// Space complexity:
+///
+/// Approach:
+
+struct Solution;
+
+impl Solution {
+
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+}
