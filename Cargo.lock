@@ -3,6 +3,10 @@
 version = 4
 
 [[package]]
+name = "p26-remove-duplicates-from-sorted-array"
+version = "0.1.0"
+
+[[package]]
 name = "p27-remove-element"
 version = "0.1.0"
 
