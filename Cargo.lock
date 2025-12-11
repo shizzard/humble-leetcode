@@ -11,5 +11,9 @@ name = "p27-remove-element"
 version = "0.1.0"
 
 [[package]]
+name = "p80-remove-duplicates-from-sorted-array-ii"
+version = "0.1.0"
+
+[[package]]
 name = "p88-merge-sorted-array"
 version = "0.1.0"
