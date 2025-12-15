@@ -7,6 +7,10 @@ name = "p16-3sum-closest"
 version = "0.1.0"
 
 [[package]]
+name = "p17-letter-combinations-on-a-phone-number"
+version = "0.1.0"
+
+[[package]]
 name = "p26-remove-duplicates-from-sorted-array"
 version = "0.1.0"
 
