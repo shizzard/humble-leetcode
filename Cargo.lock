@@ -7,6 +7,10 @@ name = "p11-container-with-most-water"
 version = "0.1.0"
 
 [[package]]
+name = "p15-3sum"
+version = "0.1.0"
+
+[[package]]
 name = "p26-remove-duplicates-from-sorted-array"
 version = "0.1.0"
 
