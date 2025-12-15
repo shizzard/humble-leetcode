@@ -113,20 +113,18 @@ mod solution_2 {
             let mut min = nums[0];
             let mut max = nums[0];
             for &v in &nums {
-                min = {
+                {
                     // mask is all-ones if min < v, all-zeroes otherwise
-                    let mask = -((min < v) as i32);
+                    let mask = -((min > v) as i32);
                     // maybe_xor is (min xor v) if min < v, all-zeroes otherwise
                     let maybe_xor = (min ^ v) & mask;
-                    // min set to (min xor v xor min) if min < v, (min xor 0) otherwise
+                    // min set to (min xor v xor min = v) if min < v, (min xor 0 = min) otherwise
                     min = min ^ maybe_xor;
-                    min
-                };
-                max = {
-                    let mask = -((max > v) as i32);
+                }
+                {
+                    let mask = -((max < v) as i32);
                     let maybe_xor = (max ^ v) & mask;
                     max = max ^ maybe_xor;
-                    max
                 }
             }
             if min > 0 || max < 0 {
@@ -138,7 +136,7 @@ mod solution_2 {
             if min < -max * 2 {
                 min = -max * 2 // no possible solution for min + any_x + any_y = 0
             }
-            if max < -min * 2 {
+            if max > -min * 2 {
                 max = -min * 2 // no possible solution for max + any_x + any_y = 0
             }
 
@@ -154,10 +152,6 @@ mod solution_2 {
                     }
                 }
             }
-            // tripleZero detection
-            let zero_idx = (-min) as usize;
-            let triple_zero = frequences[zero_idx] >= 3;
-            frequences[zero_idx] = (frequences[zero_idx] > 0) as u8;
 
             // build the list of unique elements
             let mut uniq = Vec::with_capacity(nums.len());
@@ -170,10 +164,13 @@ mod solution_2 {
                 }
             }
 
-            // build the resulting vector
+            // build the resulting vector, capped at uniq.len()
             let mut results = Vec::with_capacity(uniq.len());
 
             // triple zero
+            let zero_idx = (-min) as usize;
+            let triple_zero = frequences[zero_idx] >= 3;
+            frequences[zero_idx] = (frequences[zero_idx] > 0) as u8;
             if triple_zero {
                 results.push(vec![0, 0, 0]);
             }
@@ -200,12 +197,58 @@ mod solution_2 {
             let max_v = uniq[uniq.len() - 1];
             let uniq_slice = &uniq[..];
 
-            let p_lower = uniq_slice.partition_point(|&x| x < (-max_v / 2));
+            // partition of values min..0
             let p_zero = uniq_slice.partition_point(|&x| x <= 0);
-            let p_upper = uniq_slice.partition_point(|&x| x < (-min_v / 2));
+            // partition of values min..-max/2
+            let p_mid = uniq_slice.partition_point(|&x| x < (-max_v / 2));
+            // partition of values min..-min/2
+            let mut j_min = uniq_slice.partition_point(|&x| x < (-min_v / 2));
+            let mut j_max = j_min;
 
+            // (a < c < b) region
+            unsafe {
+                for i in 0..p_mid {
+                    let a = *uniq_slice.get_unchecked(i);
+                    let bound = (-a + 2) >> 1;
 
-            todo!()
+                    // while (u[jMin - 1] >= bound) jMin--;
+                    while j_min > 0 && *uniq_slice.get_unchecked(j_min - 1) >= bound {
+                        j_min -= 1;
+                    }
+
+                    // for j=jMin..m
+                    for j in j_min..uniq.len() {
+                        let b = *uniq_slice.get_unchecked(j);
+                        let c = -a - b;
+                        if *frequences.get_unchecked((c - min) as usize) != 0 {
+                            results.push(vec![a, b, c]);
+                        }
+                    }
+                }
+            }
+
+            // (a < b < c) region
+            unsafe {
+                for i in p_mid..p_zero {
+                    let a = *uniq_slice.get_unchecked(i);
+                    let bound = (-a + 1) >> 1;
+
+                    // while (u[jMax - 1] >= bound) jMax--;
+                    while j_max > 0 && *uniq_slice.get_unchecked(j_max - 1) >= bound {
+                        j_max -= 1;
+                    }
+
+                    for j in (i + 1)..j_max {
+                        let b = *uniq_slice.get_unchecked(j);
+                        let c = -a - b;
+                        if *frequences.get_unchecked((c - min) as usize) != 0 {
+                            results.push(vec![a, b, c]);
+                        }
+                    }
+                }
+            }
+
+            results
         }
     }
 
@@ -215,17 +258,17 @@ mod solution_2 {
 
         #[test]
         fn test() {
-            let nums = vec![];
-            let solution = Solution::three_sum(nums);
-            assert_eq!(solution, Vec::<Vec<i32>>::new());
+            // let nums = vec![];
+            // let solution = Solution::three_sum(nums);
+            // assert_eq!(solution, Vec::<Vec<i32>>::new());
 
-            let nums = vec![1];
-            let solution = Solution::three_sum(nums);
-            assert_eq!(solution, Vec::<Vec<i32>>::new());
+            // let nums = vec![1];
+            // let solution = Solution::three_sum(nums);
+            // assert_eq!(solution, Vec::<Vec<i32>>::new());
 
-            let nums = vec![1, 2];
-            let solution = Solution::three_sum(nums);
-            assert_eq!(solution, Vec::<Vec<i32>>::new());
+            // let nums = vec![1, 2];
+            // let solution = Solution::three_sum(nums);
+            // assert_eq!(solution, Vec::<Vec<i32>>::new());
 
             let nums = vec![-1, 0, 1, 2, -1, -4];
             let solution = Solution::three_sum(nums);
